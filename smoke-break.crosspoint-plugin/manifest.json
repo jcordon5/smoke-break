@@ -1,0 +1,30 @@
+{
+  "name": "smoke-break",
+  "version": "1.0.0",
+  "title": "Smoke Break",
+  "description": "Any book, rolled into five-minute cigarettes.",
+  "author": "jcordon5",
+  "files": [
+    "manifest.json",
+    "device.json",
+    "plugin.js",
+    "logo.png",
+    "bricolage.woff2",
+    "newsreader.woff2",
+    "regalo-en.json",
+    "regalo-es.json",
+    "regalo-jekyll.json",
+    "OFL.txt",
+    "README.md"
+  ],
+  "compatibility": {
+    "firmware_family": [
+      "crosspoint"
+    ],
+    "plugin_api_min": 1,
+    "requires": [
+      "catalog.lists",
+      "catalog.notices"
+    ]
+  }
+}

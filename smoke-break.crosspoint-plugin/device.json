@@ -1,0 +1,42 @@
+{
+  "title": "Smoke Break",
+  "description": "Any book, rolled into five-minute cigarettes.",
+  "browse": {
+    "url": "https://jcordon5.github.io/smoke-break/gifts-en.json",
+    "fields": {
+      "title": "title",
+      "author": "about",
+      "id": "id",
+      "url": "file"
+    },
+    "page_size": 4,
+    "lists": [
+      {
+        "title": "English",
+        "id": "en",
+        "notice": {
+          "title": "WARNING",
+          "message": "Reading seriously harms your ignorance.",
+          "confirm": "Light one",
+          "cancel": "I'm quitting"
+        }
+      },
+      {
+        "title": "Español",
+        "id": "es",
+        "url": "https://jcordon5.github.io/smoke-break/gifts-es.json",
+        "notice": {
+          "title": "AVISO",
+          "message": "Leer perjudica gravemente la ignorancia.",
+          "confirm": "Dame fuego",
+          "cancel": "Lo estoy dejando"
+        }
+      }
+    ]
+  },
+  "download": {
+    "url": "{url}",
+    "dest_dir": "/Smoke Break",
+    "filename": "{title}.epub"
+  }
+}
