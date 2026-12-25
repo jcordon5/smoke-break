@@ -4,9 +4,9 @@
 import json,os,shutil,sys
 D=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(D); L=lambda f:open(f'{D}/src/{f}').read()
 BASE=sys.argv[1] if len(sys.argv)>1 else 'https://jcordon5.github.io/smoke-break/'
-com='\n'.join(L(f+'.js') for f in ('zip','libro','corte','qr','textos','arte','lia','app'))
+com='\n'.join(L(f+'.js') for f in ('zip','libro','corte','qr','textos','arte','prensa','lia','app'))
 css=f'const CSS_SB = {json.dumps(L("estilo.css"),ensure_ascii=False)};\n'
-S,P=R+'/docs',R+'/smoke-break.crosspoint-plugin'; A=[(D+'/logo.png','logo.png'),*[(f'{D}/regalo-{n}.json',f'regalo-{n}.json') for n in('en','es','jekyll')],*[(f'{D}/fuentes/{n}',n) for n in('bricolage.woff2','newsreader.woff2')]]
+S,P=R+'/docs',R+'/smoke-break.crosspoint-plugin'; A=[(D+'/logo.png','logo.png'),*[(f'{D}/regalo-{n}.json',f'regalo-{n}.json') for n in('en','es','jekyll')],*[(f'{D}/fuentes/{n}',n) for n in('bricolage.woff2','newsreader.woff2')],*[(f'{D}/sabe-{l}.txt',f'sabe-{l}.txt') for l in('en','es')]]
 for d in(S,P):
     for a,b in A: shutil.copy(a,f'{d}/{b}')
 js='(() => {\n'+css+com+'\n'+L('web.js')+'\n})();'

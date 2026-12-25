@@ -1,10 +1,11 @@
-// QR en modo bytes, corrección L. Devuelve una matriz de 0/1.
+// QR con corrección L: un tramo en bytes y otro, opcional, de letras y números (que ocupa menos). Devuelve una matriz de 0/1.
 const QE = [7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30], QB = [1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25];
-function qr(txt) {
+const crudo = v => { let r = (16 * v + 128) * v + 64; if (v > 1) { const n = (v / 7 | 0) + 2; r -= (25 * n - 10) * n - 55; if (v > 6) r -= 36; } return r; }, capQR = v => (crudo(v) >> 3) - QE[v - 1] * QB[v - 1];
+const ALN = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function qr(txt, cola = '') {
   const D = new TextEncoder().encode(txt), G = (a, b) => { let r = 0; for (let i = 7; i >= 0; i--) { r = (r << 1) ^ ((r >>> 7) * 0x11d); r ^= ((b >>> i) & 1) * a; } return r; };
-  const crudo = v => { let r = (16 * v + 128) * v + 64; if (v > 1) { const n = (v / 7 | 0) + 2; r -= (25 * n - 10) * n - 55; if (v > 6) r -= 36; } return r; };
-  let v = 1, cap; for (; v <= 40; v++) { cap = (crudo(v) >> 3) - QE[v - 1] * QB[v - 1]; if (D.length * 8 + 4 + (v < 10 ? 8 : 16) <= cap * 8) break; } if (v > 40) return null;
-  const bits = [], pon = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >>> i & 1); }; pon(4, 4); pon(D.length, v < 10 ? 8 : 16); D.forEach(b => pon(b, 8)); pon(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0); for (let p = 0xec; bits.length < cap * 8; p ^= 0xec ^ 0x11) pon(p, 8);
+  let v = 1, cap; const nc = v => v < 10 ? 9 : v < 27 ? 11 : 13; for (; v <= 40; v++) { cap = capQR(v); if (D.length * 8 + 4 + (v < 10 ? 8 : 16) + (cola ? 4 + nc(v) + Math.ceil(cola.length * 5.5) : 0) <= cap * 8) break; } if (v > 40) return null;
+  const bits = [], pon = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >>> i & 1); }; pon(4, 4); pon(D.length, v < 10 ? 8 : 16); D.forEach(b => pon(b, 8)); if (cola) { pon(2, 4); pon(cola.length, nc(v)); for (let i = 0; i < cola.length; i += 2) i + 1 < cola.length ? pon(ALN.indexOf(cola[i]) * 45 + ALN.indexOf(cola[i + 1]), 11) : pon(ALN.indexOf(cola[i]), 6); } pon(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0); for (let p = 0xec; bits.length < cap * 8; p ^= 0xec ^ 0x11) pon(p, 8);
   const dat = []; for (let i = 0; i < bits.length; i += 8) dat.push(parseInt(bits.slice(i, i + 8).join(''), 2));
   const ne = QE[v - 1], nb = QB[v - 1], tot = crudo(v) >> 3, cortos = nb - tot % nb, lc = tot / nb | 0;
   const gen = Array(ne).fill(0); gen[ne - 1] = 1; for (let i = 0, r = 1; i < ne; i++) { for (let j = 0; j < ne; j++) { gen[j] = G(gen[j], r); if (j + 1 < ne) gen[j] ^= gen[j + 1]; } r = G(r, 2); }

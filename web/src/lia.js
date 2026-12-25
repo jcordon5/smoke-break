@@ -10,12 +10,19 @@ function plano(b) {
 // Lista de párrafos: '# ' título, '*' corte de escena
 function hojas(B, c) { const o = []; for (let i = c.i; i < c.j; i++) { const b = B.bloques[i]; let t = b.corte ? '*' : plano(b); if (!t) continue; if (b.cont && o.length) { o[o.length - 1] += ' ' + t; continue; } if (b.head) t = '# ' + t.replace(/[\x01\x02]/g, ''); o.push(t); } return o; }
 const rotulo = c => c.sub ? c.cap + '. ' + c.sub : c.cap;
-async function enlace(base, B, R, c, calada) {
-  let p = hojas(B, c); if (calada) { let w = 0, o = []; for (const t of p) { if (t[0] === '#' || t === '*') { if (!w && t[0] === '#') o.push(t.slice(0, 90)); continue; } const q = 92 - w; if (palabras(t) <= q + 12) { o.push(t); w += palabras(t); } else { let s = ''; for (const f of t.match(/[^.!?…]+[.!?…]*["”»’)]*\s*/g) || [t]) { if (s && palabras(s + f) > q) break; s += f; } s = s.trim(); if (palabras(s) > q + 26) s = s.split(/\s+/).slice(0, q + 14).join(' ') + '…'; if (s && (palabras(s) > 5 || !w)) o.push(s); break; } if (w > 74) break; } p = o; }
-  const t = [calada ? 1 : 0, B.titulo.slice(0, 80), B.autor.slice(0, 60), rotulo(c).slice(0, 110), c.n, R.cigs.length, idioma(B.lang), c.min, p.join('\n\n').replace(/\n{3,}/g, '\n\n')];
-  return base + '#c=' + b64(await encoge(bytes(JSON.stringify(t))));
+// El cigarrillo entero viaja en la propia dirección. Para el QR, con otro alfabeto y hasta donde quepa
+const MODULOS = 153, colaQR = base => { const v = (MODULOS - 17) / 4, bits = capQR(v) * 8 - 20 - 8 * (base.length + 2) - 17; return Math.floor((bits / 5.5 - 1) * 2 / 3) - 2; };
+async function enlace(base, B, R, c, paraQR) {
+  const l = idioma(B.lang), sello = l === 'es' ? 'S' : 'E', P = await prensaDe(l), una = s => s.replace(/\s+/g, ' ').trim(), txt = hojas(B, c).join('\n\n').replace(/\n{3,}/g, '\n\n').replace(/\0/g, ''), cab = (corto, min) => [corto, c.n, R.cigs.length, min, una(B.titulo).slice(0, 80), una(B.autor).slice(0, 60), una(rotulo(c)).slice(0, 110), ''].join('\n');
+  const sella = (u, d) => { const k = crc32(d), o = new Uint8Array(u.length + 2); o[0] = k >> 8; o[1] = k; o.set(u, 2); return o; }; let d = bytes(cab(0, c.min) + txt), tope = paraQR ? colaQR(base) : 1 / 0, r = P.mete(d, tope), entero = true;
+  for (let margen = 12; !r.o; margen += 12) { entero = false; const n0 = bytes(cab(0, c.min)).length; let k = r.van.findIndex(x => x > tope - margen), t = new TextDecoder().decode(d.slice(n0, k)).replace(/\ufffd+$/, ''); const f = Math.max(...['. ', '.\n', '? ', '! ', '?\n', '!\n', '.”', '.»', '…'].map(x => t.lastIndexOf(x))); t = f > t.length * .93 ? t.slice(0, f + 1) : t.replace(/\s+\S*$/, '') + '…'; const x = P.mete(bytes(cab(1, Math.max(1, Math.round(palabras(t) / 250))) + t), tope); if (x.o) { d = bytes(cab(1, Math.max(1, Math.round(palabras(t) / 250))) + t); r = x; } }
+  const u = sella(r.o, d); return paraQR ? { pre: base + '#' + sello, cola: b41(u) + 'Z', entero } : base + '#c=' + sello + b64(u);
 }
-async function abreEnlace(h) { const m = /[#&]c=([\w-]+)/.exec(h); if (!m) return null; const t = JSON.parse(new TextDecoder().decode(await infla(de64(m[1])))); const s = v => String(v ?? ''); return { calada: !!t[0], titulo: s(t[1]), autor: s(t[2]), rot: s(t[3]), n: +t[4] || 1, total: +t[5] || 1, lang: s(t[6]), min: +t[7] || 1, hojas: s(t[8]).split('\n\n') }; }
+const ENLACE = /#(?:c=([SE])([\w-]+)|([SE])([0-9A-Z.\/:+-]+)Z)$/;
+async function abreEnlace(h) {
+  const m = ENLACE.exec(h); if (!m) return null; const l = (m[1] || m[3]) === 'S' ? 'es' : 'en', u = m[1] ? de64(m[2]) : de41(m[4]), P = await prensaDe(l), d = P.saca(u.subarray(2)), k = crc32(d); if ((k & 65535) !== (u[0] << 8 | u[1])) throw Error('roto');
+  const t = new TextDecoder().decode(d).split('\n'); return { calada: t[0] === '1', n: +t[1] || 1, total: +t[2] || 1, min: +t[3] || 1, titulo: t[4], autor: t[5], rot: t[6], lang: l, hojas: t.slice(7).join('\n').split('\n\n') };
+}
 // Regalos: ya vienen cortados
 function deJson(j) {
   const B = { titulo: j.t, autor: j.a, lang: j.l, css: [], imgs: new Map(), bloques: [], extra: [], rel: j.r }, cigs = [];
@@ -38,7 +45,7 @@ async function epub(B, R, base, avance = () => {}) {
     const P = R.packs[p], np = 'p' + (p + 1), po = portadaDe(B, R, p); await dib(np + '.png', 480, 800, tapa, po); hoja(np + '.xhtml', `${T.pack} ${p + 1}`, im(np + '.png', po.warn)); sp.push(np + '.xhtml'); const hijos = [];
     for (let i = 0; i < P.length; i++) {
       const c = P[i], id = String(c.n).padStart(3, '0'); await dib('o' + id + '.png', 460, 716, portadilla, { pos: 20 - P.length + i + 1, cuenta: (i + 1) + T.of + P.length, cap: c.cap, sub: c.sub || (c.abre ? (l === 'es' ? '«' + c.abre + '»' : '“' + c.abre + '”') : ''), min: c.min });
-      const M = qr(await enlace(base, B, R, c, true)); let q = ''; if (M) { await dib('q' + id + '.png', 460, altoColilla(M), colilla, M, { a: T.fuego, b: T.escan }); q = '<div class="sbi sbq"><img src="q' + id + '.png" alt=""/></div>'; }
+      const E = await enlace(base, B, R, c, true).catch(e => { console.warn(e); return null; }), M = E && qr(E.pre, E.cola); let q = ''; if (M) { await dib('q' + id + '.png', 460, altoColilla(M), colilla, M, { a: T.fuego, b: T.escan[+!E.entero] }); q = '<div class="sbi sbq"><img src="q' + id + '.png" alt=""/></div>'; }
       hoja(num(c), rotulo(c), im('o' + id + '.png', rotulo(c)) + q + '<div class="sbf">' + fija(html(LL, c.i, c.j)) + '</div>'); sp.push(num(c)); hijos.push([num(c), `${c.n}. ${rotulo(c)}`]); avance(++hecho / R.cigs.length); if (hecho % 3 === 0) await new Promise(r => setTimeout(r));
     }
     const ult = p === R.packs.length - 1; await dib('v' + (p + 1) + '.png', 460, 716, vacia, ult ? { a: R.packs.length > 1 || !B.rel ? T.fin3 : T.fin1, b: T.fin4, c: T.adv } : { a: T.fin1, b: T.fin2(p + 2), c: T.warn[(p + 1) % T.warn.length] }); hoja('v' + (p + 1) + '.xhtml', T.vacia, im('v' + (p + 1) + '.png', T.vacia)); sp.push('v' + (p + 1) + '.xhtml'); nav.push([np + '.xhtml', `${T.pack} ${p + 1}`, hijos]);

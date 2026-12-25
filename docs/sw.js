@@ -1,5 +1,5 @@
 // Primero la red, y si no hay, lo último que se guardó. Así nunca se queda anticuada.
-const C = 'smoke-break', F = ["./", "smoke.js", "app.webmanifest", "icon.png", "icon-180.png", "logo.png", "regalo-en.json", "regalo-es.json", "regalo-jekyll.json", "bricolage.woff2", "newsreader.woff2"];
+const C = 'smoke-break', F = ["./", "smoke.js", "app.webmanifest", "icon.png", "icon-180.png", "logo.png", "regalo-en.json", "regalo-es.json", "regalo-jekyll.json", "bricolage.woff2", "newsreader.woff2", "sabe-en.txt", "sabe-es.txt"];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 addEventListener('activate', e => e.waitUntil(clients.claim()));
 addEventListener('fetch', e => {
