@@ -11,7 +11,8 @@ Pick an EPUB. It gets cut into pieces of about five minutes, where chapters, sce
 - Your book never leaves the browser. There is no server, no account and no tracking.
 - When you light one on the page, it burns as you scroll.
 - You can pass a cigarette on. The text travels inside the link itself, so nothing is stored anywhere.
-- On the e-reader, each one ends with a QR code that gives a friend one drag (the opening lines).
+- On the e-reader, each one opens with a QR code that gives a friend one drag (the opening lines).
+- You can install the page as an app. It works offline.
 - Two packs are on the house: twenty short stories (English or Spanish), and *Dr Jekyll and Mr Hyde*.
 - Books with DRM cannot be rolled.
 

@@ -1,5 +1,6 @@
 const QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, a = {}, ...h) => { const e = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'class' ? e.className = v : k === 'st' ? e.style.cssText = v : e.setAttribute(k, v === true ? '' : v); } e.append(...h.flat().filter(x => x != null)); return e; };
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), APP = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Humo de seda: dos cintas que se retuercen. Con texto, las letras suben por él.
 const curva = (s, t) => Math.pow(s, 1.25) * (Math.sin(s * 4.2 - t * .9) + .6 * Math.sin(s * 7.3 - t * 1.3 + 1));
@@ -49,9 +50,18 @@ function monta(R0, host) {
     // Tirar uno que está en el lector pide un segundo toque
     const tirar = m => { const b = el('button', { class: 'tir', onclick: async () => { if (m.n && !b.dataset.s) { b.dataset.s = 1; b.textContent = t.seguro; setTimeout(() => { delete b.dataset.s; b.textContent = t.tira; }, 4000); return; } try { if (m.n) await host.borra(m.n); } catch (e) { console.warn(e); return dicho(t.eTira); } if (m.id) await guarda('readwrite', s => s.delete(m.id)); inicio(); } }, t.tira); return b; };
     const est = el('section', { class: 'estanco' }, mios.length ? el('div', { class: 'balda' }, el('h2', {}, t.mio), el('div', { class: 'fila' }, ...mios.map(m => m.g ? cj(m.g[0], m.g[1], () => carton(...m.g), tirar(m), true) : cj({ titulo: m.t, autor: m.a, lang: m.l }, { packs: Array(m.p || 1), palabras: m.w }, m.b && (() => lee1(new Blob([m.b]), true)), tirar(m), m.n)))) : null, el('div', { class: 'balda' }, el('h2', {}, t.casa), el('div', { class: 'fila' }, ...G.map(([B, R]) => cj(B, R, () => carton(B, R))))));
-    pinta('inicio', cab(), hero, est); setTimeout(() => pq.classList.add('ab'), 700); mece(hero, pq);
+    const co = como(...G[0]); pinta('inicio', cab(), hero, ...(mios.length ? [est, co] : [co, est])); setTimeout(() => pq.classList.add('ab'), 700); mece(hero, pq);
     const punta = cartel.querySelector('.reposa b'), txt = hojas(...[G[0][0], G[0][1].cigs[0]]).filter(p => p.length > 80).join(' ').replace(/[\x01\x02]/g, '') + ' '; vit.addEventListener('click', () => pq.classList.toggle('ab'));
     fuera = bucle(s => { const h = hero.getBoundingClientRect(); if (h.bottom < 0 && s > 1) return; punta.style.setProperty('--q', Math.min(66, s / 300 * 66) + '%'); const p = punta.getBoundingClientRect(), g = ajusta(humo, h.width, h.height), X = p.right - h.left + 16, Y = p.top - h.top + 4, al = Math.max(180, Y - 6); velo(g, X, Y, al, s + 9); letras(g, X, Y, al, s + 30, txt); });
+  }
+  // Cómo se fuma: cuatro dibujos y cuatro frases
+  function como(B, R) {
+    const t = T(), dib = f => { const [c, g] = lienzo(200, 150, 2); g.imageSmoothingQuality = 'high'; f(g); return c; }, D = [
+      g => { g.translate(55, 0); g.scale(.1875, .1875); tapa(g, portadaDe(B, R, 0)); },
+      g => { humoTinta(g, 164, 106, 92, 3, .7); cigTinta(g, 6, 112, 160); },
+      g => { g.fillStyle = '#000'; caja(g, 50, 0, 100, 150, 9); g.fill(); g.fillStyle = '#fff'; g.fillRect(57, 7, 86, 128); g.translate(60, 10); g.scale(.174, .174); portadilla(g, { pos: 1, cuenta: '', cap: R.cigs[0].cap, sub: '', min: R.cigs[0].min }); },
+      g => { const M = qr(host.base), s = Math.floor(146 / M.length), o = (200 - s * M.length) / 2, y = (150 - s * M.length) / 2; g.fillStyle = '#000'; M.forEach((f, j) => f.forEach((v, i) => v && g.fillRect(o + i * s, y + j * s, s, s))); }];
+    return el('section', { class: 'como' }, el('div', { class: 'prosp' }, el('h2', {}, t.como), el('ol', {}, ...t.pasos.map(([a, b], i) => el('li', {}, dib(D[i]), el('b', {}, a), el('span', {}, i === 2 && host.envia ? t.paso3 : b)))), IOS && !APP && !host.envia ? el('p', {}, t.ios) : null));
   }
   const dura = w => { const m = Math.round(w / 250); return m < 60 ? m + ' min' : Math.round(m / 60) + ' ' + T().h; };
 
@@ -85,9 +95,11 @@ function monta(R0, host) {
   const idL = B => B.titulo + '|' + B.autor;
   function carton(B, R, k0, sel) {
     const t = T(), F = mem.lee('f:' + idL(B)) || []; let k = k0 ?? Math.max(0, R.packs.findIndex(p => p.some(c => !F.includes(c.n)))), mesa = el('div', { class: 'mesa' }), act; const tiras = R.packs.length > 1 ? el('nav', { class: 'tiras', 'aria-label': t.caj[1] }, ...R.packs.map((p, i) => el('button', { onclick: () => pon(i), 'aria-label': `${t.pack} ${i + 1}` }, mini(portadaDe(B, R, i), 62)))) : null;
+    let liada; // Como app en el iPhone no hay descargas: se guarda desde la hoja de compartir, que pide un toque reciente
+    const comparte = async () => { try { await navigator.share({ files: [liada] }); bt.textContent = t.bajado; liada = null; } catch (e) { bt.textContent = t.guarda; if (!/Abort|NotAllowed/.test(e.name)) console.warn(e); } };
     const bt = el('span', {}, host.envia ? t.envia : t.baja2), ba = el('i'), cta = el('button', { class: 'cta', onclick: async () => {
-      if (cta.dataset.x) return; cta.dataset.x = 1; const p = v => { ba.style.setProperty('--p', v); bt.textContent = `${host.envia ? t.enviando : t.liando} ${Math.round(v * 100)}%`; };
-      try { const b = await epub(B, R, host.base, v => p(v * (host.envia ? .5 : 1))), n = nomFich(B.titulo) + '.epub'; if (host.envia) { await host.envia(b, n, v => p(.5 + v * .5)); bt.textContent = t.listo; } else { const u = URL.createObjectURL(b); el('a', { href: u, download: n }).click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); bt.textContent = t.bajado; } ba.style.setProperty('--p', 0); } catch (e) { console.warn(e); dicho(t.eEnv); bt.textContent = host.envia ? t.envia : t.baja2; ba.style.setProperty('--p', 0); } delete cta.dataset.x; } }, ba, bt);
+      if (cta.dataset.x) return; if (liada) return comparte(); cta.dataset.x = 1; const p = v => { ba.style.setProperty('--p', v); bt.textContent = `${host.envia ? t.enviando : t.liando} ${Math.round(v * 100)}%`; };
+      try { const b = await epub(B, R, host.base, v => p(v * (host.envia ? .5 : 1))), n = nomFich(B.titulo) + '.epub'; if (host.envia) { await host.envia(b, n, v => p(.5 + v * .5)); bt.textContent = t.listo; } else if (IOS && APP && navigator.canShare?.({ files: [new File([b], n, { type: b.type })] })) { liada = new File([b], n, { type: b.type }); await comparte(); } else { const u = URL.createObjectURL(b); el('a', { href: u, download: n }).click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); bt.textContent = t.bajado; } ba.style.setProperty('--p', 0); } catch (e) { console.warn(e); dicho(t.eEnv); bt.textContent = host.envia ? t.envia : t.baja2; ba.style.setProperty('--p', 0); } delete cta.dataset.x; } }, ba, bt);
     const cif = (n, s) => el('div', {}, el('b', {}, String(n)), el('span', {}, s)), m = Math.round(R.palabras / 250);
     const ficha = el('div', { class: 'ficha' }, el('h1', {}, B.titulo), B.autor && el('p', { class: 'au' }, B.autor), el('div', { class: 'cifras' }, cif(R.cigs.length, t.cig[+(R.cigs.length > 1)]), cif(R.packs.length, t.caj[+(R.packs.length > 1)]), m < 60 ? cif(m, 'min') : cif(Math.round(m / 60), t.horas)), el('div', { class: 'acc' }, cta, el('button', { class: 'llano', onclick: () => fich.click() }, t.otro)));
     const pag = el('main', { class: 'carton' }, ficha, mesa, tiras); pinta('carton', cab(), pag);
