@@ -22,7 +22,7 @@ No tobacco was involved.
 
 `smoke-break.crosspoint-plugin/` is a plugin for [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader). It adds the same page to the reader's own web interface, so a book goes from your computer to the reader already rolled. The free packs can also be downloaded on the reader itself.
 
-Copy the folder to `/.crosspoint/plugins/smoke-break/` on the SD card, then open File Transfer on the reader, go to its web page and look in Plugins.
+Install it from Plugin Hub on the reader (Home > Plugins), or copy the folder to `/.crosspoint/plugins/smoke-break/` on the SD card. Then open File Transfer on the reader, go to its web page and look in Plugins.
 
 ## How a whole cigarette fits in a QR code
 

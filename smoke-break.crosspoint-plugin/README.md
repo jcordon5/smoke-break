@@ -8,7 +8,9 @@ Any book, rolled into five-minute cigarettes. Twenty to a pack.
 
 Two packs are on the house: twenty short stories, and Dr Jekyll and Mr Hyde. You can also get them on the reader itself, in Plugins > Smoke Break.
 
-Each cigarette ends with a QR code that gives a friend one drag. On the web page you can pass on a whole one: the text travels inside the link.
+Each cigarette opens with a QR code that passes it to a friend: all of it if it fits, most of it if not. The text is inside the code. On the web page you can also pass one on with a link.
+
+There is a page to try it without a reader: https://smokeabook.pages.dev
 
 Books are rolled in your browser and are not uploaded anywhere else. Books with DRM cannot be rolled.
 
