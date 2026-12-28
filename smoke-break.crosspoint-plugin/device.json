@@ -2,7 +2,7 @@
   "title": "Smoke Break",
   "description": "Any book, rolled into five-minute cigarettes.",
   "browse": {
-    "url": "https://jcordon5.github.io/smoke-break/gifts-en.json",
+    "url": "https://smokeabook.pages.dev/gifts-en.json",
     "fields": {
       "title": "title",
       "author": "about",
@@ -24,7 +24,7 @@
       {
         "title": "Español",
         "id": "es",
-        "url": "https://jcordon5.github.io/smoke-break/gifts-es.json",
+        "url": "https://smokeabook.pages.dev/gifts-es.json",
         "notice": {
           "title": "AVISO",
           "message": "Leer perjudica gravemente la ignorancia.",

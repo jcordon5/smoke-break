@@ -2,7 +2,7 @@
 
 Any book, rolled into five-minute cigarettes. Twenty to a pack.
 
-**[Roll one here](https://jcordon5.github.io/smoke-break/)**. It works in the browser.
+**[Roll one here](https://smokeabook.pages.dev/)**. It works in the browser.
 
 ![A pack of twenty five-minute reads](docs/og.png)
 

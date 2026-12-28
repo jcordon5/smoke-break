@@ -2,7 +2,7 @@
 //   npm i playwright && node web/packs.mjs [base url]
 // CHROME=/path/to/chrome uses a browser you already have.
 import { chromium } from 'playwright'; import fs from 'fs';
-const W = new URL('.', import.meta.url).pathname, BASE = process.argv[2] || 'https://jcordon5.github.io/smoke-break/', O = W + '../docs/packs/'; fs.mkdirSync(O, { recursive: true });
+const W = new URL('.', import.meta.url).pathname, BASE = process.argv[2] || 'https://smokeabook.pages.dev/', O = W + '../docs/packs/'; fs.mkdirSync(O, { recursive: true });
 const src = ['zip', 'libro', 'corte', 'qr', 'textos', 'arte', 'prensa', 'lia'].map(f => fs.readFileSync(`${W}src/${f}.js`, 'utf8')).join('\n'), b64 = f => fs.readFileSync(W + f).toString('base64');
 const br = await chromium.launch({ executablePath: process.env.CHROME }), F = [['SB Sans', b64('fuentes/bricolage.woff2')], ['SB Serif', b64('fuentes/newsreader.woff2')]], logo = b64('logo.png'), sabe = { en: b64('sabe-en.txt'), es: b64('sabe-es.txt') };
 await Promise.all(['en', 'es', 'jekyll'].map(async n => {

@@ -3,7 +3,7 @@
 #   python3 web/monta.py [base url]     then     node web/packs.mjs [base url]
 import json,os,shutil,sys
 D=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(D); L=lambda f:open(f'{D}/src/{f}').read()
-BASE=sys.argv[1] if len(sys.argv)>1 else 'https://jcordon5.github.io/smoke-break/'
+BASE=sys.argv[1] if len(sys.argv)>1 else 'https://smokeabook.pages.dev/'
 com='\n'.join(L(f+'.js') for f in ('zip','libro','corte','qr','textos','arte','prensa','lia','app'))
 css=f'const CSS_SB = {json.dumps(L("estilo.css"),ensure_ascii=False)};\n'
 S,P=R+'/docs',R+'/smoke-break.crosspoint-plugin'; A=[(D+'/logo.png','logo.png'),*[(f'{D}/regalo-{n}.json',f'regalo-{n}.json') for n in('en','es','jekyll')],*[(f'{D}/fuentes/{n}',n) for n in('bricolage.woff2','newsreader.woff2')],*[(f'{D}/sabe-{l}.txt',f'sabe-{l}.txt') for l in('en','es')]]
